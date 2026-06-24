@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Healthcare Claims Analysis Dashboard</title>
+<style>
+  :root {
+    --bg: #F6F8F7;
+    --card: #FFFFFF;
+    --border: #DCE3E1;
+    --ink: #1B2A30;
+    --ink-soft: #5B6B6F;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --coral: #993C1D;
+    --coral-light: #FAECE7;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, Segoe UI, sans-serif;
+    padding: 32px 40px 60px;
+  }
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 4px;
+  }
+  h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .subtitle { color: var(--ink-soft); font-size: 14px; margin: 0 0 28px; }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .kpi-label { font-size: 12px; color: var(--ink-soft); margin: 0 0 6px; }
+  .kpi-value { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 600; margin: 0; }
+  .kpi-flag { font-size: 12px; margin-top: 4px; font-weight: 500; }
+  .flag-coral { color: var(--coral); }
+  .flag-teal { color: var(--teal); }
+
+  .flow-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 18px 22px;
+    margin-bottom: 28px;
+  }
+  .flow-title { font-size: 13px; color: var(--ink-soft); margin: 0 0 12px; }
+  .flow-bar {
+    display: flex;
+    height: 28px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .flow-seg { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; }
+  .flow-legend { display: flex; gap: 20px; margin-top: 10px; font-size: 12px; color: var(--ink-soft); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .chart-title { font-size: 13px; color: var(--ink-soft); margin: 0 0 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--ink-soft); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 12px; font-weight: 500; }
+  .badge-coral { background: var(--coral-light); color: var(--coral); }
+
+  .footer-note { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+  <p class="eyebrow">Portfolio project &middot; synthetic data</p>
+  <h1>Healthcare Claims Analysis Dashboard</h1>
+  <p class="subtitle">2,500 synthetic claims &middot; Jan 2025 &ndash; May 2026 &middot; built on SQL + Power BI-style aggregation</p>
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <p class="kpi-label">Total claims</p>
+      <p class="kpi-value">2,500</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Denial rate</p>
+      <p class="kpi-value">12.9%</p>
+      <p class="kpi-flag flag-coral">323 denied claims</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Avg turnaround</p>
+      <p class="kpi-value">18.1 days</p>
+      <p class="kpi-flag flag-teal">Paid + denied claims</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Billed vs. paid gap</p>
+      <p class="kpi-value">$1.62M</p>
+      <p class="kpi-flag flag-coral">of $4.03M billed</p>
+    </div>
+  </div>
+
+  <div class="flow-card">
+    <p class="flow-title">Claim resolution status (n = 2,500)</p>
+    <div class="flow-bar">
+      <div class="flow-seg" style="width:80.2%; background:#0F6E56;">Paid 80.2%</div>
+      <div class="flow-seg" style="width:12.9%; background:#993C1D;">Denied 12.9%</div>
+      <div class="flow-seg" style="width:6.9%; background:#854F0B;">Pending 6.9%</div>
+    </div>
+    <div class="flow-legend">
+      <span><span class="dot" style="background:#0F6E56;"></span>Paid &mdash; 2,005</span>
+      <span><span class="dot" style="background:#993C1D;"></span>Denied &mdash; 323</span>
+      <span><span class="dot" style="background:#854F0B;"></span>Pending &mdash; 172</span>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <p class="chart-title">Claim volume by month</p>
+      <div style="position: relative; height: 220px;">
+        <canvas id="volumeChart" role="img" aria-label="Line chart of monthly claim volume from January 2025 through May 2026, ranging between about 130 and 165 claims per month.">Monthly claim volume hovers between 130 and 165 claims with no strong seasonal trend.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <p class="chart-title">Denial rate by service type</p>
+      <div style="position: relative; height: 220px;">
+        <canvas id="denialChart" role="img" aria-label="Horizontal bar chart of denial rate by service type. Durable Medical Equipment 16.3%, Physical Therapy 15.4%, Imaging 15.1%, Home Health Visit 12.2%, Lab Test 11.8%, Office Visit 11.5%, Specialist Consult 11.3%, Emergency Visit 10.0%.">Durable Medical Equipment has the highest denial rate at 16.3%, Emergency Visit the lowest at 10.0%.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom: 28px;">
+    <p class="chart-title">Top denial reasons</p>
+    <table>
+      <tr><th>Denial reason</th><th>Occurrences</th><th>Share of denials</th></tr>
+      <tr><td>Service not covered</td><td>65</td><td><span class="badge badge-coral">20.1%</span></td></tr>
+      <tr><td>Missing prior authorization</td><td>53</td><td><span class="badge badge-coral">16.4%</span></td></tr>
+      <tr><td>Missing documentation</td><td>53</td><td><span class="badge badge-coral">16.4%</span></td></tr>
+      <tr><td>Eligibility issue</td><td>53</td><td><span class="badge badge-coral">16.4%</span></td></tr>
+      <tr><td>Incorrect procedure code</td><td>50</td><td><span class="badge badge-coral">15.5%</span></td></tr>
+      <tr><td>Duplicate claim</td><td>49</td><td><span class="badge badge-coral">15.2%</span></td></tr>
+    </table>
+    <p class="footer-note">Service not covered and missing prior authorization together account for over a third of all denials &mdash; the clearest target for a front-end eligibility check before claims are submitted.</p>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  const months = ['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12','2026-01','2026-02','2026-03','2026-04','2026-05'];
+  const volumes = [152,137,144,152,145,161,158,149,143,151,139,134,148,142,150,146,151];
+
+  new Chart(document.getElementById('volumeChart'), {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Claims',
+        data: volumes,
+        borderColor: '#0F6E56',
+        backgroundColor: 'rgba(15,110,86,0.08)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { autoSkip: true, maxRotation: 45, font: { size: 11 } } },
+        y: { beginAtZero: true, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('denialChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Durable Med. Equip.','Physical Therapy','Imaging','Home Health','Lab Test','Office Visit','Specialist','Emergency'],
+      datasets: [{
+        label: 'Denial rate',
+        data: [16.3,15.4,15.1,12.2,11.8,11.5,11.3,10.0],
+        backgroundColor: '#993C1D'
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, ticks: { callback: (v) => v + '%', font: { size: 11 } } },
+        y: { ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
